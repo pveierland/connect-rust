@@ -150,10 +150,9 @@ jobs:
     name: Check generated code
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    # The buffa plugins are built from the release tag matching the version in
-    # the committed Cargo.lock, so this job only changes behaviour when a PR
-    # bumps the lockfile — and such a PR must carry the regenerated code
-    # (`task generate:all`) with it.
+
+    # Generate with the exact Buffa fork revision locked by this workspace.
+    # Updating the lockfile requires regenerating checked-in bindings too.
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -170,30 +169,29 @@ jobs:
           # regeneration when bumping.
           version: 1.69.0
       - uses: go-task/setup-task@01a4adf9db2d14c1de7a560f09170b6e0df736aa # v2 (sha-pinned)
-      - name: Resolve locked buffa version
-        id: buffa-version
+      - name: Resolve locked Buffa source
+        id: buffa-source
         shell: bash
         run: |
-          version="$(awk '
-            $0 == "[[package]]" { in_buffa = 0 }
-            $0 == "name = \"buffa\"" { in_buffa = 1 }
-            in_buffa && $1 == "version" {
-              gsub(/"/, "", $3)
-              print $3
-              exit
-            }
-          ' Cargo.lock)"
+          python3 - <<'PYTHON'
+          import os
+          import tomllib
+          from urllib.parse import urlsplit
 
-          if [ -z "$version" ]; then
-            echo "::error::Could not find the buffa package version in Cargo.lock"
-            exit 1
-          fi
-
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          with open("Cargo.lock", "rb") as lockfile:
+              packages = tomllib.load(lockfile)["package"]
+          source = next(p["source"] for p in packages if p["name"] == "buffa")
+          assert source.startswith("git+https://github.com/"), source
+          url = urlsplit(source.removeprefix("git+"))
+          assert len(url.fragment) == 40, source
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print(f"repository={url.path.lstrip('/').removesuffix('.git')}", file=output)
+              print(f"revision={url.fragment}", file=output)
+          PYTHON
       - uses: actions/checkout@v4
         with:
-          repository: anthropics/buffa
-          ref: v${{ steps.buffa-version.outputs.version }}
+          repository: ${{ steps.buffa-source.outputs.repository }}
+          ref: ${{ steps.buffa-source.outputs.revision }}
           path: buffa
       - name: Link buffa sibling checkout
         shell: bash

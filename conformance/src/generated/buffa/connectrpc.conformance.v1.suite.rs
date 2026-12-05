@@ -617,15 +617,15 @@ impl ::buffa::ExtensionSet for TestSuite {
     }
 }
 impl ::buffa::json_helpers::ProtoElemJson for TestSuite {
-    fn serialize_proto_json<S: ::serde::Serializer>(
+    fn serialize_proto_json<__S: ::serde::Serializer>(
         v: &Self,
-        s: S,
-    ) -> ::core::result::Result<S::Ok, S::Error> {
+        s: __S,
+    ) -> ::core::result::Result<__S::Ok, __S::Error> {
         ::serde::Serialize::serialize(v, s)
     }
-    fn deserialize_proto_json<'de, D: ::serde::Deserializer<'de>>(
-        d: D,
-    ) -> ::core::result::Result<Self, D::Error> {
+    fn deserialize_proto_json<'de, __D: ::serde::Deserializer<'de>>(
+        d: __D,
+    ) -> ::core::result::Result<Self, __D::Error> {
         <Self as ::serde::Deserialize>::deserialize(d)
     }
 }
@@ -673,17 +673,17 @@ pub mod test_suite {
         }
     }
     impl ::serde::Serialize for TestMode {
-        fn serialize<S: ::serde::Serializer>(
+        fn serialize<__S: ::serde::Serializer>(
             &self,
-            s: S,
-        ) -> ::core::result::Result<S::Ok, S::Error> {
+            s: __S,
+        ) -> ::core::result::Result<__S::Ok, __S::Error> {
             s.serialize_str(::buffa::Enumeration::proto_name(self))
         }
     }
     impl<'de> ::serde::Deserialize<'de> for TestMode {
-        fn deserialize<D: ::serde::Deserializer<'de>>(
-            d: D,
-        ) -> ::core::result::Result<Self, D::Error> {
+        fn deserialize<__D: ::serde::Deserializer<'de>>(
+            d: __D,
+        ) -> ::core::result::Result<Self, __D::Error> {
             struct _V;
             impl ::serde::de::Visitor<'_> for _V {
                 type Value = TestMode;
@@ -695,17 +695,22 @@ pub mod test_suite {
                         concat!("a string, integer, or null for ", stringify!(TestMode)),
                     )
                 }
-                fn visit_str<E: ::serde::de::Error>(
+                fn visit_str<__E: ::serde::de::Error>(
                     self,
                     v: &str,
-                ) -> ::core::result::Result<TestMode, E> {
+                ) -> ::core::result::Result<TestMode, __E> {
                     <TestMode as ::buffa::Enumeration>::from_proto_name(v)
-                        .ok_or_else(|| { ::serde::de::Error::unknown_variant(v, &[]) })
+                        .ok_or_else(|| {
+                            ::serde::de::Error::invalid_value(
+                                ::serde::de::Unexpected::Str(v),
+                                &"a known enum variant name",
+                            )
+                        })
                 }
-                fn visit_i64<E: ::serde::de::Error>(
+                fn visit_i64<__E: ::serde::de::Error>(
                     self,
                     v: i64,
-                ) -> ::core::result::Result<TestMode, E> {
+                ) -> ::core::result::Result<TestMode, __E> {
                     let v32 = i32::try_from(v)
                         .map_err(|_| {
                             ::serde::de::Error::custom(
@@ -719,10 +724,10 @@ pub mod test_suite {
                             )
                         })
                 }
-                fn visit_u64<E: ::serde::de::Error>(
+                fn visit_u64<__E: ::serde::de::Error>(
                     self,
                     v: u64,
-                ) -> ::core::result::Result<TestMode, E> {
+                ) -> ::core::result::Result<TestMode, __E> {
                     let v32 = i32::try_from(v)
                         .map_err(|_| {
                             ::serde::de::Error::custom(
@@ -736,9 +741,9 @@ pub mod test_suite {
                             )
                         })
                 }
-                fn visit_unit<E: ::serde::de::Error>(
+                fn visit_unit<__E: ::serde::de::Error>(
                     self,
-                ) -> ::core::result::Result<TestMode, E> {
+                ) -> ::core::result::Result<TestMode, __E> {
                     ::core::result::Result::Ok(::core::default::Default::default())
                 }
             }
@@ -746,15 +751,15 @@ pub mod test_suite {
         }
     }
     impl ::buffa::json_helpers::ProtoElemJson for TestMode {
-        fn serialize_proto_json<S: ::serde::Serializer>(
+        fn serialize_proto_json<__S: ::serde::Serializer>(
             v: &Self,
-            s: S,
-        ) -> ::core::result::Result<S::Ok, S::Error> {
+            s: __S,
+        ) -> ::core::result::Result<__S::Ok, __S::Error> {
             ::serde::Serialize::serialize(v, s)
         }
-        fn deserialize_proto_json<'de, D: ::serde::Deserializer<'de>>(
-            d: D,
-        ) -> ::core::result::Result<Self, D::Error> {
+        fn deserialize_proto_json<'de, __D: ::serde::Deserializer<'de>>(
+            d: __D,
+        ) -> ::core::result::Result<Self, __D::Error> {
             <Self as ::serde::Deserialize>::deserialize(d)
         }
     }
@@ -830,17 +835,17 @@ pub mod test_suite {
         }
     }
     impl ::serde::Serialize for ConnectVersionMode {
-        fn serialize<S: ::serde::Serializer>(
+        fn serialize<__S: ::serde::Serializer>(
             &self,
-            s: S,
-        ) -> ::core::result::Result<S::Ok, S::Error> {
+            s: __S,
+        ) -> ::core::result::Result<__S::Ok, __S::Error> {
             s.serialize_str(::buffa::Enumeration::proto_name(self))
         }
     }
     impl<'de> ::serde::Deserialize<'de> for ConnectVersionMode {
-        fn deserialize<D: ::serde::Deserializer<'de>>(
-            d: D,
-        ) -> ::core::result::Result<Self, D::Error> {
+        fn deserialize<__D: ::serde::Deserializer<'de>>(
+            d: __D,
+        ) -> ::core::result::Result<Self, __D::Error> {
             struct _V;
             impl ::serde::de::Visitor<'_> for _V {
                 type Value = ConnectVersionMode;
@@ -855,17 +860,22 @@ pub mod test_suite {
                         ),
                     )
                 }
-                fn visit_str<E: ::serde::de::Error>(
+                fn visit_str<__E: ::serde::de::Error>(
                     self,
                     v: &str,
-                ) -> ::core::result::Result<ConnectVersionMode, E> {
+                ) -> ::core::result::Result<ConnectVersionMode, __E> {
                     <ConnectVersionMode as ::buffa::Enumeration>::from_proto_name(v)
-                        .ok_or_else(|| { ::serde::de::Error::unknown_variant(v, &[]) })
+                        .ok_or_else(|| {
+                            ::serde::de::Error::invalid_value(
+                                ::serde::de::Unexpected::Str(v),
+                                &"a known enum variant name",
+                            )
+                        })
                 }
-                fn visit_i64<E: ::serde::de::Error>(
+                fn visit_i64<__E: ::serde::de::Error>(
                     self,
                     v: i64,
-                ) -> ::core::result::Result<ConnectVersionMode, E> {
+                ) -> ::core::result::Result<ConnectVersionMode, __E> {
                     let v32 = i32::try_from(v)
                         .map_err(|_| {
                             ::serde::de::Error::custom(
@@ -879,10 +889,10 @@ pub mod test_suite {
                             )
                         })
                 }
-                fn visit_u64<E: ::serde::de::Error>(
+                fn visit_u64<__E: ::serde::de::Error>(
                     self,
                     v: u64,
-                ) -> ::core::result::Result<ConnectVersionMode, E> {
+                ) -> ::core::result::Result<ConnectVersionMode, __E> {
                     let v32 = i32::try_from(v)
                         .map_err(|_| {
                             ::serde::de::Error::custom(
@@ -896,9 +906,9 @@ pub mod test_suite {
                             )
                         })
                 }
-                fn visit_unit<E: ::serde::de::Error>(
+                fn visit_unit<__E: ::serde::de::Error>(
                     self,
-                ) -> ::core::result::Result<ConnectVersionMode, E> {
+                ) -> ::core::result::Result<ConnectVersionMode, __E> {
                     ::core::result::Result::Ok(::core::default::Default::default())
                 }
             }
@@ -906,15 +916,15 @@ pub mod test_suite {
         }
     }
     impl ::buffa::json_helpers::ProtoElemJson for ConnectVersionMode {
-        fn serialize_proto_json<S: ::serde::Serializer>(
+        fn serialize_proto_json<__S: ::serde::Serializer>(
             v: &Self,
-            s: S,
-        ) -> ::core::result::Result<S::Ok, S::Error> {
+            s: __S,
+        ) -> ::core::result::Result<__S::Ok, __S::Error> {
             ::serde::Serialize::serialize(v, s)
         }
-        fn deserialize_proto_json<'de, D: ::serde::Deserializer<'de>>(
-            d: D,
-        ) -> ::core::result::Result<Self, D::Error> {
+        fn deserialize_proto_json<'de, __D: ::serde::Deserializer<'de>>(
+            d: __D,
+        ) -> ::core::result::Result<Self, __D::Error> {
             <Self as ::serde::Deserialize>::deserialize(d)
         }
     }
@@ -1050,6 +1060,24 @@ pub struct TestCase {
         skip_serializing_if = "::buffa::json_helpers::skip_if::is_empty_vec"
     )]
     pub other_allowed_error_codes: ::buffa::alloc::vec::Vec<::buffa::EnumValue<Code>>,
+    /// When expected_response indicates that an error with a message is expected, in
+    /// some cases, the actual error message returned may be flexible. In that case,
+    /// this field provides other acceptable error messages, in addition to the one
+    /// indicated in the expected_response. As long as the actual error's message
+    /// equals any of these, the error is considered conformant, and the test case
+    /// can pass. This field may only be used when expected_response has an error
+    /// with a message.
+    ///
+    /// Field 5: `other_allowed_error_messages`
+    #[serde(
+        rename = "otherAllowedErrorMessages",
+        alias = "other_allowed_error_messages",
+        skip_serializing_if = "::buffa::json_helpers::skip_if::is_empty_vec",
+        deserialize_with = "::buffa::json_helpers::null_as_default"
+    )]
+    pub other_allowed_error_messages: ::buffa::alloc::vec::Vec<
+        ::buffa::alloc::string::String,
+    >,
     #[serde(skip)]
     #[doc(hidden)]
     pub __buffa_unknown_fields: ::buffa::UnknownFields,
@@ -1061,6 +1089,7 @@ impl ::core::fmt::Debug for TestCase {
             .field("expand_requests", &self.expand_requests)
             .field("expected_response", &self.expected_response)
             .field("other_allowed_error_codes", &self.other_allowed_error_codes)
+            .field("other_allowed_error_messages", &self.other_allowed_error_messages)
             .finish()
     }
 }
@@ -1091,9 +1120,9 @@ impl ::buffa::Message for TestCase {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
-        if self.request.is_set() {
+        if let ::core::option::Option::Some(__v) = self.request.as_option() {
             let __slot = __cache.reserve();
-            let inner_size = self.request.compute_size(__cache);
+            let inner_size = __v.compute_size(__cache);
             __cache.set(__slot, inner_size);
             size
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
@@ -1107,9 +1136,9 @@ impl ::buffa::Message for TestCase {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
-        if self.expected_response.is_set() {
+        if let ::core::option::Option::Some(__v) = self.expected_response.as_option() {
             let __slot = __cache.reserve();
-            let inner_size = self.expected_response.compute_size(__cache);
+            let inner_size = __v.compute_size(__cache);
             __cache.set(__slot, inner_size);
             size
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
@@ -1123,6 +1152,9 @@ impl ::buffa::Message for TestCase {
                 .sum::<u64>();
             size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
         }
+        for v in &self.other_allowed_error_messages {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1133,13 +1165,13 @@ impl ::buffa::Message for TestCase {
     ) {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
-        if self.request.is_set() {
+        if let ::core::option::Option::Some(__v) = self.request.as_option() {
             ::buffa::types::put_len_delimited_header(
                 1u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
-            self.request.write_to(__cache, buf);
+            __v.write_to(__cache, buf);
         }
         for v in &self.expand_requests {
             ::buffa::types::put_len_delimited_header(
@@ -1149,13 +1181,13 @@ impl ::buffa::Message for TestCase {
             );
             v.write_to(__cache, buf);
         }
-        if self.expected_response.is_set() {
+        if let ::core::option::Option::Some(__v) = self.expected_response.as_option() {
             ::buffa::types::put_len_delimited_header(
                 3u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
-            self.expected_response.write_to(__cache, buf);
+            __v.write_to(__cache, buf);
         }
         if !self.other_allowed_error_codes.is_empty() {
             let payload: u64 = self
@@ -1167,6 +1199,9 @@ impl ::buffa::Message for TestCase {
             for v in &self.other_allowed_error_codes {
                 ::buffa::types::encode_int32(v.to_i32(), buf);
             }
+        }
+        for v in &self.other_allowed_error_messages {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1253,6 +1288,17 @@ impl ::buffa::Message for TestCase {
                     );
                 }
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::decode_string(buf)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                self.other_allowed_error_messages.push(__elem);
+            }
             _ => {
                 self.__buffa_unknown_fields
                     .push(::buffa::encoding::decode_unknown_field(tag, buf, ctx)?);
@@ -1265,6 +1311,7 @@ impl ::buffa::Message for TestCase {
         self.expand_requests.clear();
         self.expected_response = ::buffa::MessageField::none();
         self.other_allowed_error_codes.clear();
+        self.other_allowed_error_messages.clear();
         self.__buffa_unknown_fields.clear();
     }
 }
@@ -1278,15 +1325,15 @@ impl ::buffa::ExtensionSet for TestCase {
     }
 }
 impl ::buffa::json_helpers::ProtoElemJson for TestCase {
-    fn serialize_proto_json<S: ::serde::Serializer>(
+    fn serialize_proto_json<__S: ::serde::Serializer>(
         v: &Self,
-        s: S,
-    ) -> ::core::result::Result<S::Ok, S::Error> {
+        s: __S,
+    ) -> ::core::result::Result<__S::Ok, __S::Error> {
         ::serde::Serialize::serialize(v, s)
     }
-    fn deserialize_proto_json<'de, D: ::serde::Deserializer<'de>>(
-        d: D,
-    ) -> ::core::result::Result<Self, D::Error> {
+    fn deserialize_proto_json<'de, __D: ::serde::Deserializer<'de>>(
+        d: __D,
+    ) -> ::core::result::Result<Self, __D::Error> {
         <Self as ::serde::Deserialize>::deserialize(d)
     }
 }
@@ -1424,15 +1471,15 @@ pub mod test_case {
         }
     }
     impl ::buffa::json_helpers::ProtoElemJson for ExpandedSize {
-        fn serialize_proto_json<S: ::serde::Serializer>(
+        fn serialize_proto_json<__S: ::serde::Serializer>(
             v: &Self,
-            s: S,
-        ) -> ::core::result::Result<S::Ok, S::Error> {
+            s: __S,
+        ) -> ::core::result::Result<__S::Ok, __S::Error> {
             ::serde::Serialize::serialize(v, s)
         }
-        fn deserialize_proto_json<'de, D: ::serde::Deserializer<'de>>(
-            d: D,
-        ) -> ::core::result::Result<Self, D::Error> {
+        fn deserialize_proto_json<'de, __D: ::serde::Deserializer<'de>>(
+            d: __D,
+        ) -> ::core::result::Result<Self, __D::Error> {
             <Self as ::serde::Deserialize>::deserialize(d)
         }
     }

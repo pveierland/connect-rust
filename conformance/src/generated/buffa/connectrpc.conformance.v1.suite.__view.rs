@@ -616,6 +616,7 @@ impl<'a> ::buffa::MessageName for TestSuiteView<'a> {
 }
 ::buffa::impl_default_view_instance!(TestSuiteView);
 ::buffa::impl_view_reborrow!(TestSuiteView);
+::buffa::unsafe_impl_view_lifetime_parametric!(TestSuiteView);
 /** Self-contained, `'static` owned view of a `TestSuite` message.
 
  Wraps [`::buffa::OwnedView`]`<`[`TestSuiteView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
@@ -904,6 +905,16 @@ pub struct TestCaseView<'a> {
         'a,
         ::buffa::EnumValue<super::super::Code>,
     >,
+    /// When expected_response indicates that an error with a message is expected, in
+    /// some cases, the actual error message returned may be flexible. In that case,
+    /// this field provides other acceptable error messages, in addition to the one
+    /// indicated in the expected_response. As long as the actual error's message
+    /// equals any of these, the error is considered conformant, and the test case
+    /// can pass. This field may only be used when expected_response has an error
+    /// with a message.
+    ///
+    /// Field 5: `other_allowed_error_messages`
+    pub other_allowed_error_messages: ::buffa::RepeatedView<'a, &'a str>,
     pub __buffa_unknown_fields: ::buffa::UnknownFieldsView<'a>,
 }
 impl<'a> ::buffa::MessageView<'a> for TestCaseView<'a> {
@@ -1028,6 +1039,17 @@ impl<'a> ::buffa::MessageView<'a> for TestCaseView<'a> {
                     );
                 }
             }
+            5u32 => {
+                ::buffa::encoding::check_wire_type(
+                    tag,
+                    ::buffa::encoding::WireType::LengthDelimited,
+                )?;
+                let __elem = ::buffa::types::borrow_str(&mut cur)?;
+                ctx.register_element_memory(
+                    ::buffa::__private::element_footprint(&__elem),
+                )?;
+                view.other_allowed_error_messages.push(__elem);
+            }
             _ => {
                 ::buffa::encoding::skip_field_depth(tag, &mut cur, ctx.depth())?;
                 let span_len = before_tag.len() - cur.len();
@@ -1074,6 +1096,11 @@ impl<'a> ::buffa::MessageView<'a> for TestCaseView<'a> {
                 None => ::buffa::MessageField::none(),
             },
             other_allowed_error_codes: self.other_allowed_error_codes.to_vec(),
+            other_allowed_error_messages: self
+                .other_allowed_error_messages
+                .iter()
+                .map(|s| s.to_string())
+                .collect(),
             __buffa_unknown_fields: self.__buffa_unknown_fields.to_owned()?.into(),
             ..::core::default::Default::default()
         })
@@ -1085,9 +1112,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TestCaseView<'a> {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
         let mut size = 0u64;
-        if self.request.is_set() {
+        if let ::core::option::Option::Some(__v) = self.request.as_option() {
             let __slot = __cache.reserve();
-            let inner_size = self.request.compute_size(__cache);
+            let inner_size = __v.compute_size(__cache);
             __cache.set(__slot, inner_size);
             size
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
@@ -1101,9 +1128,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TestCaseView<'a> {
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
                     + inner_size as u64;
         }
-        if self.expected_response.is_set() {
+        if let ::core::option::Option::Some(__v) = self.expected_response.as_option() {
             let __slot = __cache.reserve();
-            let inner_size = self.expected_response.compute_size(__cache);
+            let inner_size = __v.compute_size(__cache);
             __cache.set(__slot, inner_size);
             size
                 += 1u64 + ::buffa::encoding::varint_len(inner_size as u64) as u64
@@ -1117,6 +1144,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TestCaseView<'a> {
                 .sum::<u64>();
             size += 1u64 + ::buffa::encoding::varint_len(payload) as u64 + payload;
         }
+        for v in &self.other_allowed_error_messages {
+            size += 1u64 + ::buffa::types::string_encoded_len(v) as u64;
+        }
         size += self.__buffa_unknown_fields.encoded_len() as u64;
         ::buffa::saturate_size(size)
     }
@@ -1128,13 +1158,13 @@ impl<'a> ::buffa::ViewEncode<'a> for TestCaseView<'a> {
     ) {
         #[allow(unused_imports)]
         use ::buffa::Enumeration as _;
-        if self.request.is_set() {
+        if let ::core::option::Option::Some(__v) = self.request.as_option() {
             ::buffa::types::put_len_delimited_header(
                 1u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
-            self.request.write_to(__cache, buf);
+            __v.write_to(__cache, buf);
         }
         for v in &self.expand_requests {
             ::buffa::types::put_len_delimited_header(
@@ -1144,13 +1174,13 @@ impl<'a> ::buffa::ViewEncode<'a> for TestCaseView<'a> {
             );
             v.write_to(__cache, buf);
         }
-        if self.expected_response.is_set() {
+        if let ::core::option::Option::Some(__v) = self.expected_response.as_option() {
             ::buffa::types::put_len_delimited_header(
                 3u32,
                 u64::from(__cache.consume_next()),
                 buf,
             );
-            self.expected_response.write_to(__cache, buf);
+            __v.write_to(__cache, buf);
         }
         if !self.other_allowed_error_codes.is_empty() {
             let payload: u64 = self
@@ -1162,6 +1192,9 @@ impl<'a> ::buffa::ViewEncode<'a> for TestCaseView<'a> {
             for v in &self.other_allowed_error_codes {
                 ::buffa::types::encode_int32(v.to_i32(), buf);
             }
+        }
+        for v in &self.other_allowed_error_messages {
+            ::buffa::types::put_string_field(5u32, v, buf);
         }
         self.__buffa_unknown_fields.write_to(buf);
     }
@@ -1205,6 +1238,13 @@ impl<'__a> ::serde::Serialize for TestCaseView<'__a> {
                     &::buffa::json_helpers::EnumSeqJson(&self.other_allowed_error_codes),
                 )?;
         }
+        if !self.other_allowed_error_messages.is_empty() {
+            __map
+                .serialize_entry(
+                    "otherAllowedErrorMessages",
+                    &*self.other_allowed_error_messages,
+                )?;
+        }
         __map.end()
     }
 }
@@ -1216,6 +1256,7 @@ impl<'a> ::buffa::MessageName for TestCaseView<'a> {
 }
 ::buffa::impl_default_view_instance!(TestCaseView);
 ::buffa::impl_view_reborrow!(TestCaseView);
+::buffa::unsafe_impl_view_lifetime_parametric!(TestCaseView);
 /** Self-contained, `'static` owned view of a `TestCase` message.
 
  Wraps [`::buffa::OwnedView`]`<`[`TestCaseView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.
@@ -1375,6 +1416,19 @@ impl TestCaseOwnedView {
         &self,
     ) -> &::buffa::RepeatedView<'_, ::buffa::EnumValue<super::super::Code>> {
         &self.0.reborrow().other_allowed_error_codes
+    }
+    /// When expected_response indicates that an error with a message is expected, in
+    /// some cases, the actual error message returned may be flexible. In that case,
+    /// this field provides other acceptable error messages, in addition to the one
+    /// indicated in the expected_response. As long as the actual error's message
+    /// equals any of these, the error is considered conformant, and the test case
+    /// can pass. This field may only be used when expected_response has an error
+    /// with a message.
+    ///
+    /// Field 5: `other_allowed_error_messages`
+    #[must_use]
+    pub fn other_allowed_error_messages(&self) -> &::buffa::RepeatedView<'_, &'_ str> {
+        &self.0.reborrow().other_allowed_error_messages
     }
 }
 impl ::core::convert::From<::buffa::OwnedView<TestCaseView<'static>>>
@@ -1558,6 +1612,7 @@ pub mod test_case {
     }
     ::buffa::impl_default_view_instance!(ExpandedSizeView);
     ::buffa::impl_view_reborrow!(ExpandedSizeView);
+    ::buffa::unsafe_impl_view_lifetime_parametric!(ExpandedSizeView);
     /** Self-contained, `'static` owned view of a `ExpandedSize` message.
 
  Wraps [`::buffa::OwnedView`]`<`[`ExpandedSizeView`]`<'static>>`: the decoded view and the [`::buffa::bytes::Bytes`] buffer it borrows from travel together, so the handle is `'static` and `Send + Sync` — suitable for async handlers, spawned tasks, and anywhere a `'static` bound is required.

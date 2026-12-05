@@ -165,7 +165,16 @@ task generate:all
 This rebuilds `protoc-gen-connect-rust` (and the sibling buffa plugins
 from `../buffa`) in release mode, then runs `buf generate` in each
 directory. CI runs a separate generated-code check that fails when these
-checked-in files are stale.
+checked-in files are stale. Use a sibling checkout of
+`https://github.com/pveierland/buffa` at the exact revision in `Cargo.lock`;
+CI checks out that source automatically.
+
+This fork requires Buffa's `ViewLifetimeParametric` and `ViewReborrow`
+safety contracts. The root `[patch.crates-io]` pins the four Buffa crates
+that supply those contracts and their generated implementations. Cargo
+patches are not transitive: consumers of this fork must copy these patches
+into their own workspace root. A crates.io Buffa 0.9.2 dependency alone is
+insufficient.
 
 ## Building Against a Local buffa Checkout
 
@@ -197,7 +206,7 @@ To bump one dependency: `cargo update -p <crate>` and commit the lockfile
 change. A buffa bump is `cargo update -p buffa -p buffa-types -p
 buffa-codegen -p buffa-descriptor` followed by `task generate:all`, in the
 same PR, because the generated-code check builds the buffa plugins from the
-tag matching the locked version; the locked version is the regen baseline,
+Git revision recorded in the lockfile; that revision is the regen baseline,
 and the `buffa` requirements in `Cargo.toml` only move when the new code
 needs something the old floor lacks. `task buffa:link` rewrites the lockfile
 to path dependencies; run `task buffa:unlink` and `git restore Cargo.lock`
@@ -219,7 +228,7 @@ GitHub Actions CI (`.github/workflows/ci.yml`) runs on every push to
   across releases. Use the same dated nightly locally
   (`rustup toolchain install nightly-2026-02-27 -c rustfmt`); bump it
   together with the `fmt` job in `.github/workflows/ci.yml`
-- **Check generated code** — builds the buffa plugins at the version in
+- **Check generated code** — builds the buffa plugins at the Git revision in
   `Cargo.lock`, runs `task generate:all`, and verifies the checked-in
   generated directories have no diff
 - **Documentation** — `cargo doc` with broken-intra-doc-links denied

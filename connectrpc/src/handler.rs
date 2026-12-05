@@ -687,7 +687,7 @@ pub(crate) fn decode_request_view<ReqView>(
     options: &buffa::DecodeOptions,
 ) -> Result<OwnedView<ReqView>, ConnectError>
 where
-    ReqView: MessageView<'static> + Send,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     ReqView::Owned: Message + JsonDeserialize,
 {
     let body = request_proto_bytes::<ReqView::Owned>(request, format)?;
@@ -757,7 +757,7 @@ where
 /// from the request) without surfacing in the trait object boundary.
 pub trait ViewHandler<ReqView>: Send + Sync + 'static
 where
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
 {
     /// Handle a unary RPC request with a zero-copy view, encoding the
     /// response in `format`.
@@ -785,7 +785,7 @@ impl<F, Fut, ReqView> ViewHandler<ReqView> for FnViewHandler<F>
 where
     F: Fn(RequestContext, OwnedView<ReqView>, CodecFormat) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = Result<EncodedResponse, ConnectError>> + Send + 'static,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
 {
     fn call(
         &self,
@@ -808,7 +808,7 @@ pub fn view_handler_fn<F, Fut, ReqView>(f: F) -> FnViewHandler<F>
 where
     F: Fn(RequestContext, OwnedView<ReqView>, CodecFormat) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = Result<EncodedResponse, ConnectError>> + Send + 'static,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
 {
     FnViewHandler::new(f)
 }
@@ -817,7 +817,7 @@ where
 pub(crate) struct UnaryViewHandlerWrapper<H, ReqView>
 where
     H: ViewHandler<ReqView>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
 {
     handler: Arc<H>,
@@ -827,7 +827,7 @@ where
 impl<H, ReqView> UnaryViewHandlerWrapper<H, ReqView>
 where
     H: ViewHandler<ReqView>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
 {
     pub fn new(handler: H) -> Self {
@@ -841,7 +841,7 @@ where
 impl<H, ReqView> ErasedHandler for UnaryViewHandlerWrapper<H, ReqView>
 where
     H: ViewHandler<ReqView>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
 {
     fn call_erased(
@@ -870,7 +870,7 @@ where
 /// Trait for server streaming RPC handlers using zero-copy request views.
 pub trait ViewStreamingHandler<ReqView, Res>: Send + Sync + 'static
 where
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     Res: Message + Send + 'static,
 {
     /// The stream item type. Typically `Res` itself; may be
@@ -903,7 +903,7 @@ impl<F, Fut, ReqView, Res, B> ViewStreamingHandler<ReqView, Res> for FnViewStrea
 where
     F: Fn(RequestContext, OwnedView<ReqView>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = ServiceResult<ServiceStream<B>>> + Send + 'static,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     Res: Message + Send + 'static,
     B: Encodable<Res> + Send + 'static,
 {
@@ -924,7 +924,7 @@ pub fn view_streaming_handler_fn<F, Fut, ReqView, Res, B>(f: F) -> FnViewStreami
 where
     F: Fn(RequestContext, OwnedView<ReqView>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = ServiceResult<ServiceStream<B>>> + Send + 'static,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     Res: Message + Send + 'static,
     B: Encodable<Res> + Send + 'static,
 {
@@ -935,7 +935,7 @@ where
 pub(crate) struct ServerStreamingViewHandlerWrapper<H, ReqView, Res>
 where
     H: ViewStreamingHandler<ReqView, Res>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
     Res: Message + Send + 'static,
 {
@@ -946,7 +946,7 @@ where
 impl<H, ReqView, Res> ServerStreamingViewHandlerWrapper<H, ReqView, Res>
 where
     H: ViewStreamingHandler<ReqView, Res>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
     Res: Message + Send + 'static,
 {
@@ -961,7 +961,7 @@ where
 impl<H, ReqView, Res> ErasedStreamingHandler for ServerStreamingViewHandlerWrapper<H, ReqView, Res>
 where
     H: ViewStreamingHandler<ReqView, Res>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
     Res: Message + Send + 'static,
 {
@@ -985,7 +985,7 @@ where
 /// `call` returns the response **already encoded**; see [`ViewHandler`].
 pub trait ViewClientStreamingHandler<ReqView>: Send + Sync + 'static
 where
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
 {
     /// Handle a client streaming RPC request with zero-copy view items,
     /// encoding the response in `format`.
@@ -1016,7 +1016,7 @@ where
         + Sync
         + 'static,
     Fut: Future<Output = Result<EncodedResponse, ConnectError>> + Send + 'static,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
 {
     fn call(
         &self,
@@ -1037,7 +1037,7 @@ where
         + Sync
         + 'static,
     Fut: Future<Output = Result<EncodedResponse, ConnectError>> + Send + 'static,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
 {
     FnViewClientStreamingHandler::new(f)
 }
@@ -1046,7 +1046,7 @@ where
 pub(crate) struct ClientStreamingViewHandlerWrapper<H, ReqView>
 where
     H: ViewClientStreamingHandler<ReqView>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
 {
     handler: Arc<H>,
@@ -1056,7 +1056,7 @@ where
 impl<H, ReqView> ClientStreamingViewHandlerWrapper<H, ReqView>
 where
     H: ViewClientStreamingHandler<ReqView>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
 {
     pub fn new(handler: H) -> Self {
@@ -1070,7 +1070,7 @@ where
 impl<H, ReqView> ErasedClientStreamingHandler for ClientStreamingViewHandlerWrapper<H, ReqView>
 where
     H: ViewClientStreamingHandler<ReqView>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
 {
     fn call_erased(
@@ -1097,7 +1097,7 @@ where
 /// Trait for bidi streaming RPC handlers using zero-copy request views.
 pub trait ViewBidiStreamingHandler<ReqView, Res>: Send + Sync + 'static
 where
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     Res: Message + Send + 'static,
 {
     /// The stream item type. Typically `Res` itself; may be
@@ -1131,7 +1131,7 @@ impl<F, Fut, ReqView, Res, B> ViewBidiStreamingHandler<ReqView, Res>
 where
     F: Fn(RequestContext, ServiceStream<OwnedView<ReqView>>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = ServiceResult<ServiceStream<B>>> + Send + 'static,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     Res: Message + Send + 'static,
     B: Encodable<Res> + Send + 'static,
 {
@@ -1154,7 +1154,7 @@ pub fn view_bidi_streaming_handler_fn<F, Fut, ReqView, Res, B>(
 where
     F: Fn(RequestContext, ServiceStream<OwnedView<ReqView>>) -> Fut + Send + Sync + 'static,
     Fut: Future<Output = ServiceResult<ServiceStream<B>>> + Send + 'static,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     Res: Message + Send + 'static,
     B: Encodable<Res> + Send + 'static,
 {
@@ -1165,7 +1165,7 @@ where
 pub(crate) struct BidiStreamingViewHandlerWrapper<H, ReqView, Res>
 where
     H: ViewBidiStreamingHandler<ReqView, Res>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
     Res: Message + Send + 'static,
 {
@@ -1176,7 +1176,7 @@ where
 impl<H, ReqView, Res> BidiStreamingViewHandlerWrapper<H, ReqView, Res>
 where
     H: ViewBidiStreamingHandler<ReqView, Res>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
     Res: Message + Send + 'static,
 {
@@ -1192,7 +1192,7 @@ impl<H, ReqView, Res> ErasedBidiStreamingHandler
     for BidiStreamingViewHandlerWrapper<H, ReqView, Res>
 where
     H: ViewBidiStreamingHandler<ReqView, Res>,
-    ReqView: MessageView<'static> + Send + Sync + 'static,
+    ReqView: MessageView<'static> + buffa::ViewLifetimeParametric + Send + Sync + 'static,
     ReqView::Owned: Message + JsonDeserialize,
     Res: Message + Send + 'static,
 {

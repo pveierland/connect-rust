@@ -1952,7 +1952,7 @@ impl<Resp> UnaryResponse<Resp> {
 /// [`OwnedView`]. Generated unary client methods always return this shape.
 impl<V> UnaryResponse<OwnedView<V>>
 where
-    V: MessageView<'static>,
+    V: MessageView<'static> + buffa::ViewReborrow,
 {
     /// Consume the response and return the fully-owned message, discarding
     /// headers and trailers.
@@ -2056,7 +2056,7 @@ fn decode_response_view<RespView>(
     options: &buffa::DecodeOptions,
 ) -> Result<OwnedView<RespView>, ConnectError>
 where
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     match format {
@@ -2123,7 +2123,7 @@ where
     T: ClientTransport,
     <T::ResponseBody as Body>::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
     Req: buffa::Message + crate::codec::JsonSerialize,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     check_client_spec(spec, StreamType::Unary, "call_unary")?;
@@ -2258,7 +2258,7 @@ where
     T: ClientTransport,
     <T::ResponseBody as Body>::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
     Req: buffa::Message + crate::codec::JsonSerialize,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     check_client_spec(spec, StreamType::Unary, "call_unary_get")?;
@@ -2447,7 +2447,7 @@ async fn parse_connect_unary_response<B, RespView>(
 where
     B: Body<Data = Bytes> + Send,
     B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     let status = response.status();
@@ -2619,7 +2619,7 @@ async fn parse_grpc_unary_response<B, RespView>(
 where
     B: Body<Data = Bytes> + Send,
     B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     let status = response.status();
@@ -3183,7 +3183,7 @@ impl<B, RespView> ServerStream<B, RespView>
 where
     B: Body<Data = Bytes> + Unpin,
     B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     /// Returns the response headers.
@@ -3238,7 +3238,7 @@ where
         // directly) so the future stays `Send` for concrete generated view
         // types: projecting through the GAT in the bound trips rustc's
         // coroutine-witness auto-trait check (#214).
-        RespView: MessageView<'static, Owned = M>,
+        RespView: MessageView<'static, Owned = M> + buffa::ViewLifetimeParametric,
         M: HasMessageView<View<'static> = RespView>,
     {
         // The outcome is immutable once reported: replay the terminal
@@ -3535,7 +3535,7 @@ where
     T: ClientTransport,
     <T::ResponseBody as Body>::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
     Req: buffa::Message + crate::codec::JsonSerialize,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     check_client_spec(spec, StreamType::ServerStream, "call_server_stream")?;
@@ -3630,7 +3630,7 @@ async fn make_server_stream<B, RespView>(
 where
     B: Body<Data = Bytes> + Send,
     B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     let max_message_size = max_message_size.unwrap_or(crate::service::DEFAULT_MAX_MESSAGE_SIZE);
@@ -4082,7 +4082,7 @@ impl<B, RespView> BidiRecvHalf<B, RespView>
 where
     B: Body<Data = Bytes> + Send + Unpin,
     B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     /// Receive the next response message.
@@ -4109,7 +4109,7 @@ where
         // `'static` because response-side construction is retained in a
         // spawned task while the caller's `message()` future may be dropped.
         B: 'static,
-        RespView: MessageView<'static, Owned = M> + 'static,
+        RespView: MessageView<'static, Owned = M> + buffa::ViewLifetimeParametric + 'static,
         M: HasMessageView<View<'static> = RespView>,
     {
         loop {
@@ -4290,7 +4290,7 @@ where
     B: Body<Data = Bytes> + Send + Unpin,
     B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
     Req: buffa::Message + crate::codec::JsonSerialize,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     /// Send a request message.
@@ -4316,7 +4316,7 @@ where
     pub async fn message<M>(&mut self) -> Result<Option<crate::StreamMessage<M>>, ConnectError>
     where
         B: 'static,
-        RespView: MessageView<'static, Owned = M> + 'static,
+        RespView: MessageView<'static, Owned = M> + buffa::ViewLifetimeParametric + 'static,
         M: HasMessageView<View<'static> = RespView>,
     {
         self.recv.message().await
@@ -4381,7 +4381,7 @@ where
     T: ClientTransport,
     <T::ResponseBody as Body>::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
     Req: buffa::Message + crate::codec::JsonSerialize,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     check_client_spec(spec, StreamType::BidiStream, "call_bidi_stream")?;
@@ -4524,7 +4524,7 @@ where
     T: ClientTransport,
     <T::ResponseBody as Body>::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
     Req: buffa::Message + crate::codec::JsonSerialize,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     check_client_spec(spec, StreamType::ClientStream, "call_client_stream")?;
@@ -4631,7 +4631,7 @@ async fn parse_connect_client_stream_response<B, RespView>(
 where
     B: Body<Data = Bytes> + Send,
     B::Error: Into<Box<dyn std::error::Error + Send + Sync>>,
-    RespView: MessageView<'static> + Send,
+    RespView: MessageView<'static> + buffa::ViewLifetimeParametric + Send,
     RespView::Owned: buffa::Message + crate::codec::JsonDeserialize,
 {
     let status = response.status();

@@ -121,3 +121,11 @@ refining_impl_trait = { level = "allow", priority = -1 }
 [workspace.lints.clippy]
 dbg_macro = "warn"
 uninlined_format_args = "warn"
+
+# The retained-view safety contracts used by this fork require the Buffa fork.
+# Downstream workspaces must carry the same patches; Cargo patches are not transitive.
+[patch.crates-io]
+buffa = { git = "https://github.com/pveierland/buffa", rev = "6239367c698977beb95be35ae6936a10abecaeb5" }
+buffa-codegen = { git = "https://github.com/pveierland/buffa", rev = "6239367c698977beb95be35ae6936a10abecaeb5" }
+buffa-descriptor = { git = "https://github.com/pveierland/buffa", rev = "6239367c698977beb95be35ae6936a10abecaeb5" }
+buffa-types = { git = "https://github.com/pveierland/buffa", rev = "6239367c698977beb95be35ae6936a10abecaeb5" }
